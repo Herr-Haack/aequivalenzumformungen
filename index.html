@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Äquivalenzumformungen üben</title>
+<style>
+:root{
+  --blue:#2457d6; --blue-d:#1b3f9e; --bg:#eef2f9; --card:#fff; --ink:#1d2433; --muted:#667085;
+  --ok:#15803d; --ok-bg:#e8f7ee; --err:#c62828; --err-bg:#fdecec; --warn:#b45309; --warn-bg:#fff5e0;
+  --info:#1e40af; --info-bg:#e9efff; --line:#dbe2ef;
+}
+:root{color-scheme:light only}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- Kopfzeile / Lehrkraft-Leiste ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--blue-d);color:#fff;padding:8px 16px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.brand{font-weight:700;font-size:1.1rem;white-space:nowrap}
+.name{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;
+  padding:5px 9px;width:11rem;font-weight:600}
+.name::placeholder{color:rgba(255,255,255,.7);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;line-height:1.15;text-align:center;min-width:4.6rem}
+.chip b{display:block;font-size:1.25rem}
+.chip small{font-size:.72rem;opacity:.85}
+.chip.good{background:#1f8a4c}.chip.mid{background:#b7791f}.chip.bad{background:#b42318}
+.matrix{display:flex;gap:10px;font-size:.72rem;align-items:center}
+.matrix .g{display:grid;grid-template-columns:auto repeat(3,1.6rem);gap:2px;align-items:center}
+.matrix .h{opacity:.85;font-weight:700;padding-right:3px}
+.matrix .c{height:1.35rem;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:700;
+  background:rgba(255,255,255,.12)}
+.matrix .c1{background:#7aa7ff;color:#0b1b45}.matrix .c2{background:#4fd18b;color:#06301a}.matrix .c3{background:#ffd34d;color:#3d2c00}
+.viewtoggle{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:8px;overflow:hidden}
+.viewtoggle button{background:transparent;color:#fff;border:0;padding:4px 9px;font-size:.8rem}
+.viewtoggle button.on{background:#fff;color:var(--blue-d);font-weight:700}
+
+/* ---------- Tabs & Stufen ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 40px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tab{flex:1 1 200px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;text-align:left;color:var(--ink)}
+.tab .t1{font-weight:700;display:block}
+.tab .t2{font-size:.8rem;color:var(--muted)}
+.tab.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.tab.on .t2{color:#dbe6ff}
+.levels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.levels .lbl{color:var(--muted);font-size:.9rem;margin-right:4px}
+.lvl{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;color:var(--ink)}
+.lvl.on{border-color:var(--blue);background:#e3ebff;color:var(--blue-d);font-weight:700}
+.lvl .cnt{display:inline-block;margin-left:6px;background:var(--bg);border-radius:999px;padding:0 7px;font-size:.78rem;color:var(--muted)}
+.lvl.on .cnt{background:#fff}
+
+/* ---------- Aufgabenkarte ---------- */
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(20,40,90,.08);padding:18px 20px}
+.task{font-size:1.15rem;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.task .fname{color:var(--muted);font-size:.95rem}
+.task .math{font-size:1.35rem;font-weight:700;color:var(--blue-d)}
+.math{font-family:"Cambria Math",Cambria,"STIX Two Math","Times New Roman",serif;font-size:1.65rem;line-height:1.3}
+.math i{font-style:italic;padding-right:.08em}
+.math sub{font-size:.62em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.9em}
+.frac>span{padding:0 .18em;line-height:1.12;white-space:nowrap}
+.frac>span:first-child{border-bottom:.08em solid currentColor}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 2.4rem minmax(0,1fr) minmax(16rem,19rem);align-items:center;
+  padding:6px 8px;border-radius:10px;min-height:3.4rem}
+.row .lhs{text-align:right;justify-self:stretch;overflow-x:auto;overflow-y:hidden;padding:2px .25em 2px .15em}
+.row .eq{text-align:center}
+.row .rhs{overflow-x:auto;overflow-y:hidden;padding:2px .15em 2px .25em}
+.row .op{display:flex;align-items:center;gap:6px;padding-left:6px}
+.row .bar{font-size:1.9rem;color:#8a94a8;margin-right:2px;font-family:serif}
+.row .opt{color:var(--blue-d)}
+.row.cur{background:#f3f6ff;outline:2px solid #c9d6fb}
+.row.final{background:var(--ok-bg);outline:2px solid #9fdcb6}
+.row.shown{color:#7b8494;background:#f6f7f9}
+.row.shown .opt{color:#7b8494}
+.inrow{background:#fffbea;outline:2px dashed #f2c94c}
+.eqin,.opin{width:100%;border:2px solid #b8c4dc;border-radius:9px;padding:4px 9px;font-size:1.45rem;background:#fff;color:var(--ink)}
+.eqin:focus,.opin:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,87,214,.18)}
+.lhs .eqin{text-align:right}
+.opin{width:8.5rem}
+.opwrap{display:flex;flex-direction:column;gap:3px}
+.opline{display:flex;align-items:center;gap:6px}
+.ophint{font-size:.74rem;line-height:1.25;color:var(--muted);padding-left:14px}
+.chk.simp{background:#fff;color:var(--blue-d);border:2px solid var(--blue);font-size:.92rem;padding:5px 9px;white-space:nowrap}
+.chk.simp:hover{background:#e7eeff}
+.termtag{font-size:.85rem;font-style:italic;color:var(--muted);padding-left:14px}
+.prev{font-size:1.15rem;min-height:1.4rem;color:var(--muted);margin-top:2px}
+.chk{border:0;background:var(--blue);color:#fff;border-radius:9px;padding:6px 13px;font-weight:700;font-size:1.1rem}
+.chk:hover{background:var(--blue-d)}
+.back{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;color:var(--muted)}
+
+.fb{margin-top:14px;border-radius:12px;padding:11px 14px;display:none;font-size:1.02rem;line-height:1.45}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border:1px solid #a7e0bd}
+.fb.err{background:var(--err-bg);color:var(--err);border:1px solid #f3b4b4}
+.fb.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #f5d18a}
+.fb.info{background:var(--info-bg);color:var(--info);border:1px solid #c3d2fb}
+.fb .math{font-size:1.25rem}
+.fb button{margin:8px 8px 0 0;border-radius:9px;padding:6px 13px;border:1px solid currentColor;background:#fff;color:inherit;font-weight:600}
+.fb button.primary{background:var(--ok);border-color:var(--ok);color:#fff}
+.hint{margin-top:10px;background:#fffbe6;border:1px solid #f1dc8a;color:#6b5200;border-radius:12px;padding:10px 14px;display:none}
+.hint.show{display:block}
+.hint .math{font-size:1.25rem}
+.stars{font-size:1.5rem;color:#e6a700;letter-spacing:2px}
+
+.kbd{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.kbd button{min-width:2.8rem;border:1px solid #c7d1e4;background:#f8faff;border-radius:9px;padding:6px 10px;
+  font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.3rem;color:var(--ink)}
+.kbd button:hover{background:#e7eeff}
+.kbd .sep{width:10px}
+.kbd button.var{font-style:italic;color:var(--blue-d)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;color:var(--ink)}
+.actions button.hintbtn{background:#fff4c2;border-color:#f1dc8a}
+.actions button:hover{filter:brightness(.96)}
+details.help{margin-top:16px;color:var(--muted);font-size:.92rem}
+details.help summary{cursor:pointer;font-weight:600}
+details.help li{margin:3px 0}
+.foot{margin-top:18px;text-align:right}
+.foot button{background:none;border:0;color:#98a2b3;font-size:.8rem;text-decoration:underline}
+
+@keyframes pop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.row.final{animation:pop .45s ease-out}
+
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lvl .lm{display:none}
+
+/* Eigenes Tastenfeld auf Touch-Geräten: bleibt unten am Bildschirm */
+.kbd.pad{position:sticky;bottom:0;z-index:5;background:#fff;margin:14px -10px 0;padding:8px 10px;
+  display:grid;grid-template-columns:repeat(7,1fr);gap:5px;box-shadow:0 -4px 10px rgba(20,40,90,.08);border-top:1px solid var(--line)}
+.kbd.pad button{min-width:0;padding:7px 0;font-size:1.25rem}
+html.touch .row,html.touch .fb,html.touch .hint{scroll-margin-bottom:215px;scroll-margin-top:10px}
+.kbd.pad button.enter{grid-column:1 / -1;background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;font-family:system-ui,"Segoe UI",sans-serif;font-size:1.05rem}
+.kbd.pad button.enter.simp{background:#fff;color:var(--blue-d);border:2px solid var(--blue)}
+.kbd.pad button:active{background:#d6e2ff}
+
+/* Schmale Bildschirme: Umformung bleibt rechts neben der Gleichung (wie im Heft) */
+@media (max-width:760px){
+  .math{font-size:1.3rem}
+  .row{grid-template-columns:minmax(0,1fr) 1.4rem minmax(0,1fr) auto;padding:4px 2px;min-height:2.8rem}
+  .row .op{padding-left:4px;gap:4px}
+  .row .bar{font-size:1.5rem}
+  .opin{width:5.2rem}
+  .eqin,.opin{font-size:1.15rem;padding:3px 6px}
+  .ophint{max-width:9rem;padding-left:10px}
+  .chk.simp{font-size:.8rem;padding:4px 6px}
+}
+@media (max-width:600px){
+  .math{font-size:1.15rem}
+  .row{grid-template-columns:minmax(0,1fr) 1.1rem minmax(0,1fr) auto}
+  .row .bar{font-size:1.35rem;margin-right:0}
+  .opin{width:4.6rem}
+  .eqin,.opin{font-size:1.05rem}
+  .back{padding:4px 7px;font-size:.8rem}
+  .prev{font-size:.95rem}
+}
+/* Touch: Prüfen übernimmt die große Taste im Tastenfeld */
+html.touch #opBtn,html.touch #lineBtn,html.touch .ophint{display:none}
+html.touch .back .bt{display:none}
+@media (max-width:600px){
+  .top{position:static;padding:8px 10px;gap:6px 8px}
+  .brand{flex:1;font-size:1rem}
+  .name{width:9.5rem;padding:4px 8px}
+  .chips{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .chip{min-width:0;padding:3px 4px}
+  .chip b{font-size:1rem}
+  .chip small{font-size:.62rem}
+  .matrix{flex:1;gap:6px;justify-content:space-between}
+  .matrix .g{grid-template-columns:auto repeat(3,1.15rem)}
+  .matrix .c{height:1.15rem}
+  .viewtoggle button{padding:3px 7px}
+  .wrap{padding:8px 8px 16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+  .tab{padding:6px 8px;border-radius:10px}
+  .tab .t1{font-size:.86rem}
+  .tab .t2{display:none}
+  .levels{gap:5px;margin-bottom:8px;flex-wrap:nowrap}
+  .levels .lbl{display:none}
+  .lvl{flex:1;padding:5px 4px;font-size:.88rem}
+  .lvl .ld{display:none}
+  .lvl .lm{display:inline}
+  .lvl .cnt{margin-left:4px;padding:0 5px}
+  .card{padding:12px 10px;border-radius:12px}
+  .task{font-size:1rem;margin-bottom:8px}
+  .row{padding:4px 2px;min-height:2.8rem}
+  .fb{margin-top:10px;padding:9px 11px;font-size:.95rem}
+  .actions{margin-top:10px}
+  .actions button{flex:1;padding:8px 6px;font-size:.9rem}
+  details.help{font-size:.85rem}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Äquivalenzumformungen</div>
+  <input id="name" class="name" placeholder="Dein Name" maxlength="30" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div class="matrix" id="matrix" title="Gelöste Aufgaben je Bereich (A–D) und Stufe (1–3)"></div>
+  <div class="viewtoggle"><button id="vDay" class="on">Heute</button><button id="vAll">Gesamt</button></div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <div class="levels" id="levels"></div>
+
+  <main class="card">
+    <div class="task" id="task"></div>
+    <div class="rows" id="rows"></div>
+    <div class="fb" id="fb"></div>
+    <div class="hint" id="hint"></div>
+    <div class="kbd" id="kbd"></div>
+    <div class="actions">
+      <button class="hintbtn" id="hintBtn">💡 Tipp</button>
+      <button id="solBtn">Lösungsweg zeigen</button>
+      <button id="newBtn">Neue Aufgabe ↻</button>
+    </div>
+    <details class="help">
+      <summary>So funktioniert's</summary>
+      <ul>
+        <li>Schreibe hinter den Strich <b>|</b> die Umformung, die du auf <b>beiden Seiten</b> machst, z. B. <code>−5</code>, <code>+2x</code>, <code>:3</code>, <code>·4</code>, <code>:(a·b)</code>. Bestätige mit Enter oder ✓.</li>
+        <li>Danach schreibst du die neue Zeile: links und rechts vom Gleichheitszeichen.</li>
+        <li><b>Klammern auflösen oder zusammenfassen</b> (Termumformung): Lass das Feld hinter dem Strich leer und drücke <b>(vereinfachen)</b>. Dann schreibst du die vereinfachte Zeile.</li>
+        <li>Brüche schreibst du mit <code>/</code>, z. B. <code>x/4</code> oder <code>(a+c)/2</code>. Mal: <code>·</code> oder <code>*</code>, geteilt: <code>:</code>.</li>
+        <li>Fertig bist du, wenn die gesuchte Variable allein auf einer Seite steht und die andere Seite ausgerechnet bzw. zusammengefasst ist.</li>
+      </ul>
+    </details>
+  </main>
+  <div class="foot"><button id="resetBtn">Statistik zurücksetzen</button></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. Bruchzahlen
+   ===================================================================== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
+function lcm(a,b){return a/gcd(a,b)*b}
+class Fr{
+  constructor(n,d=1){ if(d===0) throw new MathErr('Durch 0 kann man nicht teilen.'); if(d<0){n=-n;d=-d} const g=gcd(n,d); this.n=n/g; this.d=d/g; }
+  add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)}
+  sub(o){return this.add(o.neg())}
+  mul(o){return new Fr(this.n*o.n,this.d*o.d)}
+  div(o){return new Fr(this.n*o.d,this.d*o.n)}
+  neg(){return new Fr(-this.n,this.d)}
+  inv(){return new Fr(this.d,this.n)}
+  isZero(){return this.n===0}
+  isOne(){return this.n===1&&this.d===1}
+  isInt(){return this.d===1}
+  val(){return this.n/this.d}
+}
+class MathErr extends Error{}
+
+/* =====================================================================
+   2. Terme: Knoten, Parser, Darstellung
+   ===================================================================== */
+const N=v=>({t:'num',v: v instanceof Fr? v : new Fr(v)});
+const V=n=>({t:'var',n});
+const Par=a=>({t:'par',a});
+const isSum=a=>a.t==='add'||a.t==='sub';
+const wrapSum=a=>isSum(a)?Par(a):a;
+const Neg=a=>({t:'neg',a:wrapSum(a)});
+const Mul=(a,b,imp)=>({t:'mul',a,b,imp:!!imp});
+const Div=(a,b,frac=true)=>({t:'div',a,b,frac});
+const Add=(a,b)=>({t:'add',a,b});
+const Sub=(a,b)=>({t:'sub',a,b});
+const stripP=n=>{while(n.t==='par')n=n.a;return n};
+
+const VAR_RE=/[a-zA-Zα-ωΑ-Ω]/;
+function tokenize(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue}
+    if(/[0-9]/.test(ch)||((ch===','||ch==='.')&&/[0-9]/.test(s[i+1]||''))){
+      let j=i; while(j<s.length&&/[0-9.,]/.test(s[j])) j++;
+      const raw=s.slice(i,j);
+      if((raw.match(/[.,]/g)||[]).length>1||/[.,]$/.test(raw)) throw new MathErr('Die Zahl „'+raw+'“ ist nicht lesbar.');
+      let deg=false; if(s[j]==='°'){deg=true;j++}
+      t.push({k:'n',raw:raw.replace('.',',')+(deg?'°':''),v:parseDec(raw)}); i=j; continue;
+    }
+    if(VAR_RE.test(ch)){
+      let name=ch, j=i+1;
+      if(s[j]==='_'&&/[a-zA-Z0-9]/.test(s[j+1]||'')){ j++; let k=j; while(k<s.length&&/[a-zA-Z0-9]/.test(s[k])&&k-j<3) k++; name+='_'+s.slice(j,k); j=k; }
+      t.push({k:'v',v:name}); i=j; continue;
+    }
+    if(ch==='+'){t.push({k:'+'});i++;continue}
+    if('-−–'.includes(ch)){t.push({k:'-'});i++;continue}
+    if('*·⋅×∙'.includes(ch)){t.push({k:'*'});i++;continue}
+    if(':÷'.includes(ch)){t.push({k:':'});i++;continue}
+    if(ch==='/'){t.push({k:'/'});i++;continue}
+    if('(['.includes(ch)){t.push({k:'('});i++;continue}
+    if(')]'.includes(ch)){t.push({k:')'});i++;continue}
+    if(ch==='°'){i++;continue}
+    if(ch==='=') throw new MathErr('Das Gleichheitszeichen steht schon da – schreibe nur eine Seite in das Feld.');
+    throw new MathErr('Das Zeichen „'+ch+'“ kenne ich nicht.');
+  }
+  return t;
+}
+function parseDec(raw){
+  const r=raw.replace(',','.');
+  if(r.includes('.')){ const [a,b]=r.split('.'); return new Fr(parseInt((a||'0')+b,10),Math.pow(10,b.length)); }
+  return new Fr(parseInt(r,10));
+}
+function parse(s){
+  const toks=tokenize(s); let p=0;
+  if(!toks.length) throw new MathErr('Das Feld ist noch leer.');
+  const peek=()=>toks[p], next=()=>toks[p++];
+  function expr(){ let a=term(); while(peek()&&(peek().k==='+'||peek().k==='-')){ const o=next().k; const b=term(); a=o==='+'?Add(a,b):Sub(a,b);} return a; }
+  function term(){
+    let a=unary();
+    for(;;){
+      const tk=peek(); if(!tk) break;
+      if(tk.k==='*'||tk.k===':'||tk.k==='/'){ next(); const b=unary(); a= tk.k==='*'?Mul(a,b):Div(a,b,tk.k==='/'); }
+      else if(tk.k==='n'||tk.k==='v'||tk.k==='('){ const b=unary(); a=Mul(a,b,true); }
+      else break;
+    }
+    return a;
+  }
+  function unary(){
+    const tk=peek(); if(!tk) throw new MathErr('Am Ende fehlt noch etwas.');
+    if(tk.k==='-'){next(); return {t:'neg',a:unary()}}
+    if(tk.k==='+'){next(); return unary()}
+    return primary();
+  }
+  function primary(){
+    const tk=next();
+    if(!tk) throw new MathErr('Am Ende fehlt noch etwas.');
+    if(tk.k==='n') return {t:'num',v:tk.v,raw:tk.raw};
+    if(tk.k==='v') return V(tk.v);
+    if(tk.k==='('){ const e=expr(); if(!peek()||peek().k!==')') throw new MathErr('Eine Klammer wird nicht geschlossen.'); next(); return Par(e); }
+    if(tk.k===')') throw new MathErr('Da ist eine Klammer zu viel oder an der falschen Stelle.');
+    throw new MathErr('Zwei Rechenzeichen hintereinander – da fehlt etwas.');
+  }
+  const r=expr();
+  if(p<toks.length) throw new MathErr(toks[p].k===')'?'Da ist eine schließende Klammer zu viel.':'Diese Eingabe kann ich nicht lesen.');
+  return r;
+}
+
+/* ---- Darstellung als HTML ---- */
+function varHtml(name){
+  if(name==='π') return 'π';
+  const i=name.indexOf('_');
+  if(i>0) return '<i>'+name.slice(0,i)+'</i><sub>'+name.slice(i+1)+'</sub>';
+  return '<i>'+name+'</i>';
+}
+function fracHtml(a,b){return '<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>'}
+function numHtml(n){
+  if(n.raw) return n.raw;
+  const v=n.v, s=v.n<0?'−':'', a=Math.abs(v.n);
+  return v.d===1? s+a : s+fracHtml(a,v.d);
+}
+const negNum=n=>n.t==='num'&&n.v.n<0;
+function R(n){
+  switch(n.t){
+    case 'num': return numHtml(n);
+    case 'var': return varHtml(n.n);
+    case 'neg': { const a=n.a, p=isSum(a)||a.t==='neg'||negNum(a); return '−'+(p?'('+R(a)+')':R(a)); }
+    case 'add': return R(n.a)+' + '+R(n.b);
+    case 'sub': return R(n.a)+' − '+(isSum(n.b)?'('+R(n.b)+')':R(n.b));
+    case 'mul': {
+      let ls=R(n.a), rs=R(n.b);
+      if(isSum(n.a)) ls='('+ls+')';
+      if(isSum(n.b)||n.b.t==='neg'||negNum(n.b)) rs='('+rs+')';
+      return n.imp? ls+rs : ls+' · '+rs;
+    }
+    case 'div':
+      if(n.frac) return fracHtml(R(stripP(n.a)),R(stripP(n.b)));
+      { let ls=R(n.a), rs=R(n.b);
+        if(isSum(n.a)) ls='('+ls+')';
+        if(isSum(n.b)||['mul','div','neg'].includes(n.b.t)||negNum(n.b)) rs='('+rs+')';
+        return ls+' : '+rs; }
+    case 'par': return (n.a.t==='div'&&n.a.frac)? R(n.a) : '('+R(n.a)+')';
+  }
+}
+const toHtml=n=>R(n);
+/* ---- Darstellung als Text (eingabefähig) ---- */
+function TX(n){
+  const atom=x=>x.t==='var'||(x.t==='num'&&x.v.d===1&&x.v.n>=0&&!(x.raw&&/[,°]/.test(x.raw)));
+  switch(n.t){
+    case 'num': if(n.raw) return n.raw; return (n.v.n<0?'−':'')+Math.abs(n.v.n)+(n.v.d===1?'':'/'+n.v.d);
+    case 'var': return n.n;
+    case 'neg': { const a=n.a, p=isSum(a)||a.t==='neg'||negNum(a)||(a.t==='num'&&a.v.d!==1); return '−'+(p?'('+TX(a)+')':TX(a)); }
+    case 'add': return TX(n.a)+' + '+TX(n.b);
+    case 'sub': return TX(n.a)+' − '+(isSum(n.b)?'('+TX(n.b)+')':TX(n.b));
+    case 'mul': {
+      let ls=TX(n.a), rs=TX(n.b);
+      if(isSum(n.a)) ls='('+ls+')';
+      if(!atom(n.b)&&n.b.t!=='par'&&n.b.t!=='mul') rs='('+rs+')';
+      if(n.a.t==='num'&&n.a.v.d!==1) ls='('+ls+')';
+      return n.imp&&(n.b.t==='var'||n.b.t==='par')&&n.a.t!=='var'? ls+rs : ls+'·'+rs;
+    }
+    case 'div': {
+      const a=stripP(n.a), b=stripP(n.b);
+      const ls=atom(a)?TX(a):'('+TX(a)+')', rs=atom(b)?TX(b):'('+TX(b)+')';
+      return ls+(n.frac?'/':':')+rs;
+    }
+    case 'par': return '('+TX(n.a)+')';
+  }
+}
+
+/* =====================================================================
+   3. Auswerten, Vergleichen, lineare Normalform
+   ===================================================================== */
+function ev(n,env){
+  switch(n.t){
+    case 'num': return n.v.val();
+    case 'var': return n.n==='π'?Math.PI:env[n.n];
+    case 'neg': return -ev(n.a,env);
+    case 'add': return ev(n.a,env)+ev(n.b,env);
+    case 'sub': return ev(n.a,env)-ev(n.b,env);
+    case 'mul': return ev(n.a,env)*ev(n.b,env);
+    case 'div': return ev(n.a,env)/ev(n.b,env);
+    case 'par': return ev(n.a,env);
+  }
+}
+function varsOf(n,s=new Set()){ if(n.t==='var'&&n.n!=='π') s.add(n.n); if(n.a) varsOf(n.a,s); if(n.b) varsOf(n.b,s); return s; }
+function has(n,v){ if(n.t==='var') return n.n===v; return !!((n.a&&has(n.a,v))||(n.b&&has(n.b,v))); }
+/* Sind zwei Terme gleichwertig? (Einsetzen zufälliger Werte) */
+function same(a,b){
+  const vs=new Set([...varsOf(a),...varsOf(b)]); let ok=0;
+  for(let i=0;i<14&&ok<6;i++){
+    const env={}; vs.forEach(v=>env[v]=0.37+Math.random()*4.6);
+    const x=ev(a,env), y=ev(b,env);
+    if(!isFinite(x)||!isFinite(y)) continue;
+    if(Math.abs(x-y)>1e-8*Math.max(1,Math.abs(x),Math.abs(y))) return false;
+    ok++;
+  }
+  return ok>=3;
+}
+function isZeroExpr(a){ return same(a,N(0)); }
+
+function lin(n){
+  switch(n.t){
+    case 'num': return {m:{},c:n.v};
+    case 'var': return n.n==='π'?null:{m:{[n.n]:new Fr(1)},c:new Fr(0)};
+    case 'neg': { const a=lin(n.a); return a&&lsc(a,new Fr(-1)); }
+    case 'par': return lin(n.a);
+    case 'add': case 'sub': { const a=lin(n.a), b=lin(n.b); if(!a||!b) return null; return ladd(a, n.t==='add'?b:lsc(b,new Fr(-1))); }
+    case 'mul': { const a=lin(n.a), b=lin(n.b); if(!a||!b) return null; if(lconst(a)) return lsc(b,a.c); if(lconst(b)) return lsc(a,b.c); return null; }
+    case 'div': { const a=lin(n.a), b=lin(n.b); if(!a||!b||!lconst(b)||b.c.isZero()) return null; return lsc(a,b.c.inv()); }
+  }
+}
+const lconst=l=>Object.values(l.m).every(c=>c.isZero());
+function lsc(l,k){ const m={}; for(const v in l.m) m[v]=l.m[v].mul(k); return {m,c:l.c.mul(k)}; }
+function ladd(a,b){ const m={...a.m}; for(const v in b.m) m[v]=(m[v]||new Fr(0)).add(b.m[v]); return {m,c:a.c.add(b.c)}; }
+
+function monoPos(c,v){
+  if(!v) return N(c);
+  if(c.isOne()) return V(v);
+  if(c.d===1) return Mul(N(c.n),V(v),true);
+  if(c.n===1) return Div(V(v),N(c.d));
+  return Div(Mul(N(c.n),V(v),true),N(c.d));
+}
+const termAst=(c,v)=>c.n<0?Neg(monoPos(c.neg(),v)):monoPos(c,v);
+function linPrint(l){
+  const items=[];
+  Object.keys(l.m).sort().forEach(v=>{ const c=l.m[v]; if(!c.isZero()) items.push({neg:c.n<0,ast:monoPos(c.n<0?c.neg():c,v)}); });
+  if(!l.c.isZero()||!items.length) items.push({neg:l.c.n<0,ast:N(l.c.n<0?l.c.neg():l.c)});
+  return sumAst(items);
+}
+
+/* ---- Summanden & Produkte ---- */
+function summands(n){
+  n=stripP(n); const out=[];
+  (function f(x,neg){ if(x.t==='add'){f(x.a,neg);f(x.b,neg)} else if(x.t==='sub'){f(x.a,neg);f(x.b,!neg)} else out.push({neg,ast:x}); })(n,false);
+  return out;
+}
+const sg=s=>s.neg?Neg(s.ast):s.ast;      // Summand mit Vorzeichen
+const negS=s=>s.neg?s.ast:Neg(s.ast);    // Gegenzahl des Summanden
+function signedSplit(a){
+  if(a.t==='neg'){ const s=signedSplit(a.a); return {neg:!s.neg,ast:s.ast}; }
+  if(a.t==='par'&&!isSum(a.a)) return signedSplit(a.a);
+  if(negNum(a)) return {neg:true,ast:N(a.v.neg())};
+  if(a.t==='mul'||a.t==='div'){ try{ const fp=fprod(a); if(fp.coef.n<0){ fp.coef=fp.coef.neg(); return {neg:true,ast:bprod(fp)}; } }catch(e){} }
+  return {neg:false,ast:a};
+}
+function sumAst(items){
+  if(!items.length) return N(0);
+  let acc=null;
+  for(const it of items){
+    const s=signedSplit(it.ast), neg=it.neg!==s.neg, a=wrapSum(s.ast);
+    if(acc===null) acc=neg?Neg(a):a; else acc=neg?Sub(acc,a):Add(acc,a);
+  }
+  return acc;
+}
+function fprod(n){
+  const r={coef:new Fr(1),num:[],den:[]};
+  (function f(x,inv){
+    switch(x.t){
+      case 'num': r.coef=inv?r.coef.div(x.v):r.coef.mul(x.v); break;
+      case 'neg': r.coef=r.coef.neg(); f(x.a,inv); break;
+      case 'mul': f(x.a,inv); f(x.b,inv); break;
+      case 'div': f(x.a,inv); f(x.b,!inv); break;
+      case 'par': if(isSum(x.a)) (inv?r.den:r.num).push(x); else f(x.a,inv); break;
+      case 'add': case 'sub': (inv?r.den:r.num).push(Par(x)); break;
+      default: (inv?r.den:r.num).push(x);
+    }
+  })(n,false);
+  return r;
+}
+function chain(fs){
+  let acc=fs[0];
+  for(let i=1;i<fs.length;i++){
+    const prev=fs[i-1], b=fs[i];
+    const imp=(prev.t==='num'&&(b.t==='var'||b.t==='par'))||(prev.t==='var'&&prev.n==='π'&&b.t==='var');
+    acc=Mul(acc,b,imp);
+  }
+  return acc;
+}
+function bprod(r){
+  let c=r.coef; if(c.isZero()) return N(0);
+  const ng=c.n<0; if(ng) c=c.neg();
+  const nf=[...r.num], df=[...r.den];
+  if(c.n!==1||!nf.length) nf.unshift(N(c.n));
+  if(c.d!==1) df.unshift(N(c.d));
+  const top=chain(nf); let res;
+  if(df.length) res=Div(top,chain(df)); else res=(top.t==='par')?top.a:top;
+  return ng?Neg(res):res;
+}
+function combine(a,b){
+  a.coef=a.coef.mul(b.coef);
+  for(const x of b.num){ const i=a.den.findIndex(d=>same(d,x)); if(i>=0) a.den.splice(i,1); else a.num.push(x); }
+  for(const x of b.den){ const i=a.num.findIndex(d=>same(d,x)); if(i>=0) a.num.splice(i,1); else a.den.push(x); }
+}
+function hasPar(n){ if(n.t==='par'&&isSum(n.a)) return true; return !!((n.a&&hasPar(n.a))||(n.b&&hasPar(n.b))); }
+function monoKey(ast){
+  const l=lin(ast); if(!l) return null;
+  const ks=Object.keys(l.m).filter(k=>!l.m[k].isZero());
+  if(!ks.length) return '1';
+  if(ks.length===1&&l.c.isZero()) return ks[0];
+  return null;
+}
+function hasDup(side){
+  const seen=new Set();
+  for(const s of summands(side)){ const k=monoKey(s.ast); if(k===null) continue; if(seen.has(k)) return true; seen.add(k); }
+  return false;
+}
+
+/* =====================================================================
+   4. Umformungen anwenden (schön dargestellt, für Tipps & Lösungsweg)
+   ===================================================================== */
+const isLinKind=k=>k!=='D';
+function applyAdd(side,v,kind){
+  const S=summands(side), nv=Neg(v);
+  const i=S.findIndex(s=>same(sg(s),nv));
+  if(i>=0){ S.splice(i,1); return S.length?sumAst(S):N(0); }
+  if(isLinKind(kind)&&!hasPar(side)){ const a=lin(side), b=lin(v); if(a&&b) return linPrint(ladd(a,b)); }
+  S.push({neg:false,ast:v}); return sumAst(S);
+}
+function applyMul(side,f,kind){
+  const S=summands(side);
+  if(S.length>1&&isLinKind(kind)&&!hasPar(side)){ const a=lin(side), b=lin(f); if(a&&b&&lconst(b)) return linPrint(lsc(a,b.c)); }
+  const a=fprod(S.length>1?Par(stripP(side)):stripP(side)), b=fprod(f);
+  combine(a,b); return bprod(a);
+}
+const applyOp=(side,op,kind)=>op.type==='add'?applyAdd(side,op.val,kind):applyMul(side,op.val,kind);
+function termSide(side,kind){ if(isLinKind(kind)){ const l=lin(side); if(l) return linPrint(l); } return side; }
+const expectSide=(side,op)=>op.type==='add'?Add(side,Par(op.val)):Mul(Par(side),Par(op.val));
+
+function opHtml(op){
+  if(op.disp) return op.disp;
+  if(op.type==='add'){ const s=signedSplit(op.val); return (s.neg?'− ':'+ ')+(isSum(s.ast)?'('+R(s.ast)+')':R(s.ast)); }
+  const fp=fprod(op.val);
+  if(!fp.num.length&&Math.abs(fp.coef.n)===1&&(fp.coef.d!==1||fp.den.length)){
+    const dv=bprod({coef:fp.coef.inv(),num:fp.den.slice(),den:[]});
+    return ': '+wrapOp(dv,true);
+  }
+  return '· '+wrapOp(bprod(fp),false);
+}
+function wrapOp(a,isDiv){
+  const need=a.t==='neg'||isSum(a)||negNum(a)||(isDiv&&(a.t==='mul'||(a.t==='div')));
+  return need?'('+R(a)+')':R(a);
+}
+function opText(op){ // eingabefähig (für Tests)
+  if(op.type==='add'){ const s=signedSplit(op.val); return (s.neg?'−':'+')+(isSum(s.ast)?'('+TX(s.ast)+')':TX(s.ast)); }
+  const fp=fprod(op.val);
+  if(!fp.num.length&&Math.abs(fp.coef.n)===1&&(fp.coef.d!==1||fp.den.length)){
+    const dv=bprod({coef:fp.coef.inv(),num:fp.den.slice(),den:[]}); return ':('+TX(dv)+')';
+  }
+  return '·('+TX(bprod(fp))+')';
+}
+
+/* =====================================================================
+   5. Ziel erreicht? Nächster sinnvoller Schritt? Sinnvolle Umformungen?
+   ===================================================================== */
+const iso=(n,tg)=>{n=stripP(n);return n.t==='var'&&n.n===tg};
+const intNode=n=>n.t==='num'&&n.v.isInt()&&!(n.raw&&/[,]/.test(n.raw));
+function numTidy(n){
+  n=stripP(n); if(n.t==='neg') n=stripP(n.a);
+  if(n.t==='num') return true;
+  if(n.t==='div'&&n.frac){
+    let a=stripP(n.a), b=stripP(n.b); if(a.t==='neg') a=stripP(a.a);
+    if(intNode(a)&&intNode(b)) return b.v.n>1&&gcd(a.v.n,b.v.n)===1;
+  }
+  return false;
+}
+function monoTidy(a){
+  a=stripP(a);
+  if(numTidy(a)) return '1';
+  let cnt=0; (function c(x){ if(x.t==='num') cnt++; if(x.a) c(x.a); if(x.b) c(x.b); })(a);
+  if(cnt>2) return null;
+  let fp; try{fp=fprod(a)}catch(e){return null}
+  if(fp.den.length||fp.num.length!==1||fp.num[0].t!=='var'||fp.coef.isZero()) return null;
+  return fp.num[0].n;
+}
+function sumTidy(n){ const keys=new Set(); for(const s of summands(n)){ const k=monoTidy(s.ast); if(!k||keys.has(k)) return false; keys.add(k); } return true; }
+function linTidy(n){
+  n=stripP(n);
+  if(n.t==='div'&&n.frac){ const b=stripP(n.b); if(intNode(b)&&b.v.n>1&&sumTidy(n.a)) return true; }
+  return sumTidy(n);
+}
+function doneState(L,R,tg,kind){
+  let other;
+  if(iso(L,tg)&&!has(R,tg)) other=R; else if(iso(R,tg)&&!has(L,tg)) other=L; else return null;
+  const tidy= kind==='D'?true : kind==='C'?linTidy(other) : numTidy(other);
+  return tidy?'done':'untidy';
+}
+function solveLin(L,R,tg){
+  const a=lin(L), b=lin(R); if(!a||!b) return null;
+  const l=ladd(a,lsc(b,new Fr(-1)));
+  for(const k in l.m) if(k!==tg&&!l.m[k].isZero()) return null;
+  const c=l.m[tg]; if(!c||c.isZero()) return null;
+  return l.c.neg().div(c);
+}
+
+function nextStep(L,R,tg,kind){
+  const X=varHtml(tg);
+  const mk=(type,op,strat)=>{
+    try{
+      const L2= type==='op'?applyOp(L,op,kind):termSide(L,kind);
+      const R2= type==='op'?applyOp(R,op,kind):termSide(R,kind);
+      return {type,op,strat,L2,R2};
+    }catch(e){ return null; }
+  };
+  const ds=doneState(L,R,tg,kind);
+  if(ds==='done') return {type:'done'};
+  if(ds==='untidy') return mk('term',null,`${X} steht schon allein. Rechne die andere Seite noch aus bzw. fasse sie zusammen. Das ist eine Termumformung – hinter dem Strich steht dann nichts.`);
+  const cL=has(L,tg), cR=has(R,tg);
+  if(!cL&&!cR) return null;
+  if(isLinKind(kind)){
+    for(const side of [L,R]) if(has(side,tg)&&summands(side).length===1){
+      const fp=fprod(stripP(side));
+      if((fp.den.length||fp.coef.d!==1)&&hasPar(side))
+        return mk('op',{type:'mul',val:bprod({coef:new Fr(fp.coef.d),num:fp.den.slice(),den:[]})},`Die Seite mit ${X} ist ein Bruch. Multipliziere beide Seiten mit dem Nenner, dann ist der Bruch weg.`);
+    }
+    if(hasPar(L)||hasPar(R)) return mk('term',null,'Löse zuerst die Klammer auf (ausmultiplizieren). Das ist eine Termumformung – lass das Feld hinter dem Strich leer.');
+    if(hasDup(L)||hasDup(R)) return mk('term',null,'Fasse zuerst gleichartige Terme auf jeder Seite zusammen. Das ist eine Termumformung – lass das Feld hinter dem Strich leer.');
+    const lL=lin(L), lR=lin(R); if(!lL||!lR) return null;
+    if(cL&&cR){
+      const a=lL.m[tg]||new Fr(0), b=lR.m[tg]||new Fr(0);
+      const c= a.val()>=b.val()? b : a;
+      return mk('op',{type:'add',val:termAst(c.neg(),tg)},`${X} steht auf beiden Seiten. Bringe alle Terme mit ${X} auf eine Seite – am besten auf die Seite, auf der mehr ${X} stehen.`);
+    }
+    const ts=cL?L:R, S=summands(ts);
+    if(S.length>1){
+      const s=S.find(s=>!has(s.ast,tg));
+      if(!s) return null;
+      return mk('op',{type:'add',val:negS(s)},`Auf der Seite mit ${X} steht noch etwas ohne ${X}. Bringe es mit der Gegenoperation auf die andere Seite (aus + wird −, aus − wird +).`);
+    }
+    const c=lin(ts).m[tg];
+    if(c.isOne()) return mk('term',null,`Schreibe 1${X} einfach als ${X}.`);
+    if(c.d!==1) return mk('op',{type:'mul',val:N(c.d)},`${X} wird noch durch ${c.d} geteilt. Mache das mit der Gegenoperation rückgängig: Multipliziere.`);
+    if(c.n===-1) return mk('op',{type:'mul',val:N(-1)},`Vor dem ${X} steht noch ein Minus. Multipliziere beide Seiten mit (−1) (oder teile durch (−1)).`);
+    return mk('op',{type:'mul',val:N(c.inv())},`${X} wird noch mit ${toHtml(N(c))} multipliziert. Mache das mit der Gegenoperation rückgängig: Teile.`);
+  }
+  // ---- Formeln ----
+  if(cL&&cR) return null;
+  const ts=cL?L:R, S=summands(ts);
+  if(S.length>1){
+    const s=S.find(s=>!has(s.ast,tg));
+    if(!s) return null;
+    return mk('op',{type:'add',val:negS(s)},`${X} steht in einer Summe oder Differenz. Bringe zuerst die anderen Summanden mit der Gegenoperation auf die andere Seite.`);
+  }
+  const fp=fprod(stripP(ts));
+  const denT=fp.den.filter(d=>has(d,tg));
+  if(denT.length) return mk('op',{type:'mul',val:chain(denT)},`${X} steht im Nenner. Multipliziere beide Seiten mit dem Nenner, dann steht ${X} nicht mehr im Bruch.`);
+  if(fp.den.length||fp.coef.d!==1) return mk('op',{type:'mul',val:bprod({coef:new Fr(fp.coef.d),num:fp.den.slice(),den:[]})},`Auf der Seite mit ${X} steht ein Bruch. Multipliziere beide Seiten mit dem Nenner.`);
+  const nonT=fp.num.filter(f=>!has(f,tg));
+  if(nonT.length||!fp.coef.isOne()){
+    const fac=bprod({coef:fp.coef,num:nonT,den:[]});
+    return mk('op',{type:'mul',val:bprod({coef:fp.coef.inv(),num:[],den:nonT})},`${X} wird noch mit ${toHtml(fac)} multipliziert. Teile beide Seiten dadurch.`);
+  }
+  return null;
+}
+
+function usefulOps(L,R,tg,kind){
+  const ops=[]; const both=has(L,tg)&&has(R,tg);
+  const add=v=>ops.push({type:'add',val:v}), mul=v=>ops.push({type:'mul',val:v});
+  for(const side of [L,R]){
+    if(!has(side,tg)) continue;
+    const S=summands(side);
+    if(S.length>1){
+      for(const s of S) if(!has(s.ast,tg)||both) add(negS(s));
+      if(isLinKind(kind)){ const l=lin(side); if(l){ for(const k in l.m) if(!l.m[k].isZero()&&(k!==tg||both)) add(termAst(l.m[k].neg(),k)); if(!l.c.isZero()) add(N(l.c.neg())); } }
+    } else {
+      let fp; try{fp=fprod(stripP(side))}catch(e){continue}
+      const nonT=fp.num.filter(f=>!has(f,tg));
+      if(!fp.coef.isOne()&&!fp.coef.isZero()){ mul(N(fp.coef.inv())); if(fp.coef.d!==1) mul(N(fp.coef.d)); if(fp.coef.n<0) mul(N(-1)); }
+      nonT.forEach(f=>mul(Div(N(1),f)));
+      fp.den.forEach(d=>mul(d));
+      if(fp.den.length||fp.coef.d!==1) mul(bprod({coef:new Fr(fp.coef.d),num:fp.den.slice(),den:[]}));
+      if(!fp.coef.isZero()) mul(bprod({coef:fp.coef.inv(),num:fp.den.slice(),den:nonT.slice()}));
+      if(nonT.length) mul(bprod({coef:new Fr(1),num:[],den:nonT.slice()}));
+      if(both) add(Neg(side));
+      if(isLinKind(kind)){ const l=lin(side); if(l){ const c=l.m[tg]; if(c&&!c.isZero()){ mul(N(c.inv())); if(c.d!==1) mul(N(c.d)); if(c.n<0) mul(N(-1)); } } }
+    }
+  }
+  if(isLinKind(kind)){
+    const a=lin(L), b=lin(R);
+    if(a&&b){
+      let d=1; for(const l of [a,b]){ for(const k in l.m) d=lcm(d,l.m[k].d); d=lcm(d,l.c.d); } if(d>1) mul(N(d));
+      // Teilen durch einen gemeinsamen Faktor aller Zahlen (z. B. 2x + 4 = 10 | :2)
+      const all=[]; for(const l of [a,b]){ for(const k in l.m) if(!l.m[k].isZero()) all.push(l.m[k]); if(!l.c.isZero()) all.push(l.c); }
+      if(all.length&&all.every(c=>c.isInt())){ const g=all.reduce((g,c)=>gcd(g,c.n),0); if(g>1){ mul(N(new Fr(1,g))); mul(N(new Fr(-1,g))); } }
+    }
+  }
+  return ops;
+}
+const opSame=(a,b)=>a.type===b.type&&same(a.val,b.val);
+const recip=v=>Div(N(1),Par(v));
+
+/* =====================================================================
+   6. Aufgaben
+   ===================================================================== */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(a,b)=>{let v;do v=ri(a,b);while(v===0);return v};
+const n_=n=>n<0?'−'+(-n):''+n;
+const sN=n=>n<0?' − '+(-n):' + '+n;
+const cV=(c,v)=>c===1?v:c===-1?'−'+v:n_(c)+v;
+const sV=(c,v)=>c<0?' − '+cV(-c,v):' + '+cV(c,v);
+
+const GEN={
+  A:[
+    [ ()=>{const x=ri(1,15),a=ri(2,20);return pick([`x + ${a} = ${x+a}`,`${a} + x = ${x+a}`,`${x+a} = x + ${a}`])},
+      ()=>{const a=ri(2,15),x=ri(a+1,a+15);return pick([`x − ${a} = ${x-a}`,`${x-a} = x − ${a}`])},
+      ()=>{const a=ri(2,9),x=ri(1,12);return pick([`${a}x = ${a*x}`,`${a*x} = ${a}x`])},
+      ()=>{const a=ri(2,6),b=ri(1,10);return `x/${a} = ${b}`} ],
+    [ ()=>{const x=ri(1,12),a=ri(2,9),b=ri(1,20);return `${a}x + ${b} = ${a*x+b}`},
+      ()=>{const x=ri(2,12),a=ri(2,9),b=ri(1,20);return `${a}x − ${b} = ${n_(a*x-b)}`},
+      ()=>{const x=ri(1,12),a=ri(2,9),b=ri(1,20);return `${a*x+b} = ${a}x + ${b}`},
+      ()=>{const x=ri(1,12),a=ri(2,9),b=ri(1,20);return `${b} + ${a}x = ${a*x+b}`},
+      ()=>{const k=ri(1,10),a=ri(2,6),b=ri(1,12);return pick([`x/${a} + ${b} = ${k+b}`,`x/${a} − ${b} = ${n_(k-b)}`])} ],
+    [ ()=>{const x=nz(-9,9),a=ri(2,7),b=nz(-9,9);return `${a}(x${sN(b)}) = ${n_(a*(x+b))}`},
+      ()=>{const x=nz(-9,9),a=ri(2,6),b=nz(-8,8),c=nz(-12,12);return `${a}(x${sN(b)})${sN(c)} = ${n_(a*(x+b)+c)}`},
+      ()=>{const x=nz(-9,9),a=ri(2,9),b=ri(1,20);return `${b} − ${a}x = ${n_(b-a*x)}`},
+      ()=>{const x=nz(-9,9),a=ri(4,9),c=ri(1,a-2),b=nz(-15,15);return `${a}x${sN(b)} − ${cV(c,'x')} = ${n_((a-c)*x+b)}`},
+      ()=>{const k=nz(-8,8),a=ri(2,5),b=nz(-9,9);return `(x${sN(b)})/${a} = ${n_(k)}`},
+      ()=>{const a=ri(2,7),b=nz(-15,15),c=nz(-20,20);return `${a}x${sN(b)} = ${n_(c)}`},
+      ()=>{const a=ri(2,6),b=ri(1,6),c=ri(1,30),x=nz(-6,6);return `${c} − ${a}(x${sN(b)}) = ${n_(c-a*(x+b))}`},
+      // zuerst zusammenfassen
+      ()=>{const x=nz(-9,9),a=ri(2,9),b=nz(-12,12),c=nz(-12,12);return `${a}x${sN(b)}${sN(c)} = ${n_(a*x+b+c)}`},
+      ()=>{const x=nz(-9,9),a1=ri(1,7),a2=nz(-6,6),b=ri(1,15),c=nz(-12,12);if(a1+a2<2)return null;return `${b} + ${cV(a1,'x')}${sN(c)}${sV(a2,'x')} = ${n_((a1+a2)*x+b+c)}`},
+      ()=>{const x=nz(-8,8),a=ri(2,5),b=nz(-6,6),f=nz(-4,6);if(a+f<2)return null;return `${a}(x${sN(b)})${sV(f,'x')} = ${n_(a*(x+b)+f*x)}`},
+      ()=>{const x=nz(-9,9),a1=ri(2,7),a2=ri(1,5),b=nz(-10,10),c=ri(1,20);const r=(a1+a2)*x+b,c2=r-c;if(!c2)return null;return `${cV(a1,'x')}${sN(b)} + ${cV(a2,'x')} = ${c}${sN(c2)}`} ]
+  ],
+  B:[
+    [ ()=>{const x=ri(1,12),b=ri(1,6),a=b+ri(1,6);return pick([`${cV(a,'x')} = ${cV(b,'x')} + ${(a-b)*x}`,`${cV(a,'x')} = ${(a-b)*x} + ${cV(b,'x')}`])},
+      ()=>{const x=ri(1,12),a=ri(1,6),b=a+ri(1,6);return `${cV(a,'x')} + ${(b-a)*x} = ${cV(b,'x')}`},
+      ()=>{const x=ri(1,12),b=ri(1,6),a=b+ri(1,6);return `${cV(a,'x')} − ${(a-b)*x} = ${cV(b,'x')}`} ],
+    [ ()=>{const x=ri(1,10),a=ri(2,9),c=ri(1,9),b=ri(1,15);if(a===c)return null;const d=(a-c)*x+b;if(!d)return null;return `${cV(a,'x')} + ${b} = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=ri(1,10),a=ri(2,9),c=ri(1,9),b=ri(1,15);if(a===c)return null;const d=(a-c)*x-b;if(!d)return null;return `${cV(a,'x')} − ${b} = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=ri(1,10),a=ri(2,9),c=ri(1,9),b=ri(1,15);if(a===c)return null;const d=(a-c)*x+b;if(d<=0)return null;return `${b} + ${cV(a,'x')} = ${d} + ${cV(c,'x')}`},
+      // zuerst zusammenfassen
+      ()=>{const x=ri(1,10),a1=ri(1,6),a2=ri(1,5),c=ri(1,9),b=ri(1,15);if(a1+a2===c)return null;const d=(a1+a2-c)*x+b;if(!d)return null;return `${cV(a1,'x')} + ${b} + ${cV(a2,'x')} = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=ri(1,10),a=ri(2,9),c=ri(1,9),b1=ri(1,15),b2=nz(-9,9);if(a===c)return null;const d=(a-c)*x+b1+b2;if(!d)return null;return `${cV(a,'x')} + ${b1}${sN(b2)} = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=ri(1,10),a=ri(2,9),c1=ri(1,6),c2=ri(1,4),b=ri(1,15);if(a===c1+c2)return null;const d=(a-c1-c2)*x+b;if(!d)return null;return `${cV(a,'x')}${sN(b)} = ${cV(c1,'x')}${sN(d)} + ${cV(c2,'x')}`} ],
+    // Stufe 3: immer mit Klammern
+    [ ()=>{const x=nz(-8,8),a=ri(2,6),b=nz(-6,6),c=ri(1,9);if(c===a)return null;const d=a*(x+b)-c*x;if(!d)return null;return `${a}(x${sN(b)}) = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=nz(-8,8),a=ri(2,6),b=nz(-6,6),c=ri(2,6);if(c===a)return null;const t=a*(x+b)-c*x;if(t%c)return null;const d=t/c;if(!d)return null;return `${a}(x${sN(b)}) = ${c}(x${sN(d)})`},
+      ()=>{const x=nz(-8,8),a=ri(2,9),c=ri(2,5),d=nz(-6,6),b=nz(-10,10);if(a===c)return null;const e=a*x+b-c*(x+d);if(!e)return null;return `${cV(a,'x')}${sN(b)} = ${c}(x${sN(d)})${sN(e)}`},
+      ()=>{const x=nz(-8,8),a=ri(2,5),b=ri(10,30),c=nz(-5,5),e=ri(1,6);const d=b-a*(x+c)-e*x;if(!d)return null;return `${b} − ${a}(x${sN(c)}) = ${cV(e,'x')}${sN(d)}`},
+      ()=>{const x=nz(-8,8),a=ri(2,5),b=nz(-6,6),f=ri(1,5),c=ri(1,9);if(a+f===c)return null;const d=a*(x+b)+f*x-c*x;if(!d)return null;return `${a}(x${sN(b)}) + ${cV(f,'x')} = ${cV(c,'x')}${sN(d)}`},
+      ()=>{const x=nz(-6,6),a=ri(2,5),b=nz(-5,5),g=nz(-9,9),c=ri(2,4),h=ri(1,4);if(a===c+h)return null;const t=a*(x+b)+g-(c+h)*x;if(t%c)return null;const d=t/c;if(!d)return null;return `${a}(x${sN(b)})${sN(g)} = ${c}(x${sN(d)}) + ${cV(h,'x')}`},
+      ()=>{const x=nz(-8,8),a=ri(2,5),b=nz(-6,6),c=ri(1,9),e=nz(-9,9);if(c===a)return null;const d=a*(x+b)-c*x-e;if(!d)return null;return `${a}(x${sN(b)}) = ${cV(c,'x')}${sN(d)}${sN(e)}`} ]
+  ],
+  C:[
+    [ ()=>({eq:`y = x${sN(nz(-15,15))}`,tg:'x'}),
+      ()=>({eq:`x + y = ${ri(2,20)}`,tg:pick(['x','y'])}),
+      ()=>({eq:`y = ${ri(2,9)}x`,tg:'x'}),
+      ()=>({eq:`y − x = ${ri(1,12)}`,tg:'y'}),
+      ()=>({eq:`x${sN(nz(-12,12))} = y`,tg:'x'}) ],
+    [ ()=>({eq:`y = ${ri(2,9)}x${sN(nz(-12,12))}`,tg:'x'}),
+      ()=>{const b=ri(2,5),p=nz(-5,5),q=nz(-8,8);return {eq:`${cV(b*p,'x')} + ${b}y = ${n_(b*q)}`,tg:'y'}},
+      ()=>{const b=ri(2,5),p=ri(1,5),q=nz(-8,8);return {eq:`${b}y${sN(b*q)} = ${cV(b*p,'x')}`,tg:'y'}},
+      ()=>({eq:`x/${ri(2,6)}${sN(nz(-9,9))} = y`,tg:'x'}),
+      ()=>({eq:`${ri(2,9)}x + y = ${ri(1,12)}`,tg:'x'}) ],
+    [ ()=>({eq:`${ri(2,9)}x − ${ri(2,6)}y = ${n_(nz(-15,15))}`,tg:'y'}),
+      ()=>({eq:`${ri(2,6)}(y${sN(nz(-8,8))}) = ${cV(ri(2,9),'x')}`,tg:'y'}),
+      ()=>({eq:`y${sN(nz(-9,9))} = ${ri(2,6)}(x${sN(nz(-6,6))})`,tg:'x'}),
+      ()=>({eq:`x − y = ${ri(1,12)}`,tg:'y'}),
+      ()=>({eq:`${ri(2,6)}(x + y) = ${ri(2,20)}`,tg:'y'}),
+      ()=>({eq:`${ri(2,9)}x + ${ri(2,9)}y = ${n_(nz(-20,20))}`,tg:'x'}),
+      // zuerst zusammenfassen
+      ()=>{const a2=ri(1,4),a1=a2+ri(1,5),b=ri(2,6);return {eq:`${cV(a1,'x')} + ${b}y − ${cV(a2,'x')} = ${n_(nz(-20,20))}`,tg:'y'}},
+      ()=>{const b=ri(2,6),c1=ri(1,12),c2=nz(-9,9);return {eq:`${b}y${sN(c1)} = ${cV(ri(2,8),'x')}${sN(c2)}${sN(nz(-9,9))}`,tg:'y'}},
+      ()=>({eq:`${ri(2,5)}(y${sN(nz(-6,6))})${sV(ri(1,3),'y')} = ${cV(ri(2,9),'x')}`,tg:'y'}) ]
+  ]
+};
+
+const FORMELN=[
+  [ {f:'u = 4a',t:['a'],n:'Umfang eines Quadrats'},
+    {f:'u = 3a',t:['a'],n:'Umfang eines gleichseitigen Dreiecks'},
+    {f:'A = a·b',t:['a','b'],n:'Flächeninhalt eines Rechtecks'},
+    {f:'V = G·h',t:['G','h'],n:'Volumen eines Prismas'},
+    {f:'y = k·x',t:['k','x'],n:'Proportionale Zuordnung'},
+    {f:'s = v·t',t:['v','t'],n:'Weg bei gleichförmiger Bewegung'},
+    {f:'U = R·I',t:['R','I'],n:'Ohmsches Gesetz'},
+    {f:'P = U·I',t:['U','I'],n:'Elektrische Leistung'},
+    {f:'m = ρ·V',t:['ρ','V'],n:'Masse'} ],
+  [ {f:'u = 2a + c',t:['a','c'],n:'Umfang eines gleichschenkligen Dreiecks'},
+    {f:'A = (c·h_c)/2',t:['c','h_c'],n:'Flächeninhalt eines Dreiecks'},
+    {f:'A = (g·h)/2',t:['g','h'],n:'Flächeninhalt eines Dreiecks'},
+    {f:'α + β + γ = 180°',t:['α','β','γ'],n:'Winkelsumme im Dreieck'},
+    {f:'u = 2a + 2b',t:['a','b'],n:'Umfang eines Rechtecks'},
+    {f:'v = s/t',t:['s'],n:'Geschwindigkeit'},
+    {f:'ρ = m/V',t:['m'],n:'Dichte'},
+    {f:'V = a·b·c',t:['a','b','c'],n:'Volumen eines Quaders'},
+    {f:'V = (G·h)/3',t:['G','h'],n:'Volumen einer Pyramide'},
+    {f:'u = 2πr',t:['r'],n:'Umfang eines Kreises'},
+    {f:'E = m·g·h',t:['m','h'],n:'Lageenergie'},
+    {f:'Z = (K·p)/100',t:['K','p'],n:'Jahreszinsen'} ],
+  [ {f:'y = k·(1/x)',t:['x','k'],n:'Antiproportionale Zuordnung'},
+    {f:'v = s/t',t:['t'],n:'Geschwindigkeit'},
+    {f:'ρ = m/V',t:['V'],n:'Dichte'},
+    {f:'R = U/I',t:['I','U'],n:'Widerstand'},
+    {f:'A = (a + c)/2 · h',t:['a','c','h'],n:'Flächeninhalt eines Trapezes'},
+    {f:'u = 2(a + b)',t:['a','b'],n:'Umfang eines Rechtecks'},
+    {f:'m = (a + b)/2',t:['a','b'],n:'Mittelwert zweier Zahlen'},
+    {f:'Z = (K·p·m)/(100·12)',t:['m','p','K'],n:'Monatszinsen'},
+    {f:'p = (Z·100)/K',t:['K','Z'],n:'Zinssatz'},
+    {f:'u = 2a + 2b',t:['a'],n:'Umfang eines Rechtecks'} ]
+];
+
+function splitEq(s){ const i=s.indexOf('='); return [parse(s.slice(0,i)),parse(s.slice(i+1))]; }
+function solvePath(L,R,tg,kind,max=14){
+  const path=[]; let cur={L,R};
+  for(let i=0;i<max;i++){
+    const ns=nextStep(cur.L,cur.R,tg,kind);
+    if(!ns) return null;
+    if(ns.type==='done') return path;
+    path.push(ns); cur={L:ns.L2,R:ns.R2};
+  }
+  return null;
+}
+let lastEq='';
+function genTask(tab,level){
+  for(let tries=0;tries<400;tries++){
+    let eq, tg='x', name='';
+    if(tab==='D'){
+      const e=pick(FORMELN[level-1]); eq=e.f; tg=pick(e.t); name=e.n;
+    } else {
+      const r=pick(GEN[tab][level-1])(); if(!r) continue;
+      if(typeof r==='string') eq=r; else {eq=r.eq; tg=r.tg;}
+    }
+    if(eq+tg===lastEq) continue;
+    let L,R; try{[L,R]=splitEq(eq)}catch(e){console.warn('Parse',eq,e);continue}
+    if(tab==='A'||tab==='B'){
+      const s=solveLin(L,R,tg); if(!s||s.isZero()) continue;
+      if(level<3){ if(!s.isInt()||s.n<1||s.n>40) continue; }
+      else { if(Math.abs(s.n)>40||s.d>9) continue; }
+    }
+    if(!solvePath(L,R,tg,tab)) { console.warn('Kein Lösungsweg',eq,tg); continue; }
+    lastEq=eq+tg;
+    return {L,R,tg,name,eq};
+  }
+  return null;
+}
+
+/* =====================================================================
+   7. Statistik (für den schnellen Blick der Lehrkraft)
+   ===================================================================== */
+const KEY='aequi-stats-v1';
+const blank=()=>({solved:0,stars:0,ok:0,err:0,hints:0,sec:0,shown:0,cells:{}});
+function loadST(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.total) return s; }catch(e){} return {name:'',total:blank(),days:{},last:0,view:'day',tab:'A',level:1}; }
+let ST=loadST();
+function saveST(){ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} }
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayST(){ const k=todayKey(); return ST.days[k]||(ST.days[k]=blank()); }
+function bump(f,n=1,cell){ for(const o of [ST.total,dayST()]){ o[f]=(o[f]||0)+n; if(cell) o.cells[cell]=(o.cells[cell]||0)+1; } saveST(); renderStats(); }
+const viewST=()=>ST.view==='total'?ST.total:dayST();
+
+function renderStats(){
+  const s=viewST();
+  const tries=s.ok+s.err, q=tries?Math.round(100*s.ok/tries):null;
+  const min=Math.floor(s.sec/60);
+  let ago='–', agoCls='';
+  if(ST.last){ const m=Math.floor((Date.now()-ST.last)/60000); ago= m<1?'gerade':(m<60?'vor '+m+' min':(m<1440?'vor '+Math.floor(m/60)+' h':'vor '+Math.floor(m/1440)+' d')); agoCls=m<5?'good':(m<10?'mid':'bad'); }
+  const qCls=q===null?'':(q>=80?'good':(q>=60?'mid':'bad'));
+  const lab=ST.view==='total'?'gesamt':'heute';
+  $('#chips').innerHTML=
+    `<div class="chip"><b>${s.solved}</b><small>gelöst ${lab}</small></div>`+
+    `<div class="chip"><b>${s.stars}</b><small>★ Sterne</small></div>`+
+    `<div class="chip ${qCls}"><b>${q===null?'–':q+' %'}</b><small>Schritte richtig</small></div>`+
+    `<div class="chip"><b>${s.hints}</b><small>Tipps</small></div>`+
+    `<div class="chip"><b>${min} min</b><small>aktiv</small></div>`+
+    `<div class="chip ${agoCls}"><b>${ago}</b><small>zuletzt gelöst</small></div>`;
+  let m='';
+  for(const t of ['A','B','C','D']){
+    m+=`<div class="g"><div class="h">${t}</div>`;
+    for(let l=1;l<=3;l++){ const c=s.cells[t+l]||0; const cl=c===0?'':(c<3?'c1':(c<6?'c2':'c3')); m+=`<div class="c ${cl}" title="${TABS[t].name}, Stufe ${l}: ${c} gelöst">${c||''}</div>`; }
+    m+='</div>';
+  }
+  $('#matrix').innerHTML=m;
+  $('#vDay').classList.toggle('on',ST.view!=='total');
+  $('#vAll').classList.toggle('on',ST.view==='total');
+  renderLevels();
+}
+
+/* =====================================================================
+   8. Oberfläche
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const TABS={
+  A:{name:'Variable auf einer Seite',sub:'z. B. 3x + 5 = 20',lv:['1 Umformung','2 Umformungen','Klammern & mehr Schritte']},
+  B:{name:'Variable auf beiden Seiten',sub:'z. B. 4x + 3 = x + 18',lv:['2 Umformungen','3 Umformungen','mit Klammern']},
+  C:{name:'Zwei Variablen',sub:'z. B. 2x + y = 10 nach y',lv:['1 Umformung','2 Umformungen','mehr Schritte & Klammern']},
+  D:{name:'Formeln umstellen',sub:'z. B. A = a·b nach b',lv:['einfach','mittel','schwer']}
+};
+let T=null, lastIn=null, lastAct=Date.now();
+
+function renderTabs(){
+  $('#tabs').innerHTML=Object.entries(TABS).map(([k,t])=>`<button class="tab ${ST.tab===k?'on':''}" data-tab="${k}"><span class="t1">${k} · ${t.name}</span><span class="t2">${t.sub}</span></button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ ST.tab=b.dataset.tab; saveST(); renderTabs(); renderLevels(); newTask(); });
+}
+function renderLevels(){
+  const s=viewST();
+  $('#levels').innerHTML='<span class="lbl">Stufe:</span>'+TABS[ST.tab].lv.map((d,i)=>`<button class="lvl ${ST.level===i+1?'on':''}" data-l="${i+1}" title="${d}"><span class="ld">${i+1} · ${d}</span><span class="lm">Stufe ${i+1}</span><span class="cnt" title="gelöst">${s.cells[ST.tab+(i+1)]||0} ✓</span></button>`).join('');
+  $('#levels').querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{ ST.level=+b.dataset.l; saveST(); renderLevels(); newTask(); });
+}
+
+function newTask(){
+  const g=genTask(ST.tab,ST.level);
+  if(!g){ fb('err','Es konnte keine Aufgabe erzeugt werden.'); return; }
+  T={tab:ST.tab,level:ST.level,tg:g.tg,name:g.name,rows:[{L:g.L,R:g.R,op:null}],phase:'op',pending:null,errors:0,hints:0,hintLvl:0};
+  const X=`<span class="math">${varHtml(g.tg)}</span>`;
+  $('#task').innerHTML= ST.tab==='D'
+    ? `<span class="fname">${g.name}</span><span>Stelle die Formel nach ${X} um.</span>`
+    : ST.tab==='C' ? `<span>Stelle die Gleichung nach ${X} um.</span>` : `<span>Löse die Gleichung: Stelle nach ${X} um.</span>`;
+  renderKbd(g);
+  fb(); hint();
+  renderRows();
+}
+
+function renderRows(){
+  const last=T.rows.length-1; let h='';
+  T.rows.forEach((r,i)=>{
+    let cls='row';
+    if(r.shown) cls+=' shown';
+    else if(i===last&&T.phase==='done') cls+=' final';
+    else if(i===last&&(T.phase==='op')) cls+=' cur';
+    h+=`<div class="${cls}"><div class="lhs math">${R(r.L)}</div><div class="eq math">=</div><div class="rhs math">${R(r.R)}</div><div class="op">`;
+    if(i<last||T.phase==='done'||T.phase==='shown'){ if(r.op) h+=`<span class="bar">|</span><span class="math opt">${r.op}</span>`; }
+    else if(T.phase==='op') h+=`<div class="opwrap"><div class="opline"><span class="bar">|</span><input id="opIn" class="opin math" autocomplete="off" spellcheck="false" placeholder="z. B. −5"><button class="chk simp" id="opBtn" title="Leeres Feld: nur vereinfachen (Enter)">(vereinfachen)</button></div>`+
+      `<div class="ophint">Nur zusammenfassen oder Klammern auflösen?<br>Feld <b>leer lassen</b> und <b>(vereinfachen)</b> drücken.</div></div>`;
+    else if(T.phase==='line'&&T.pending) h+=`<span class="bar">|</span><span class="math opt">${T.pending.disp}</span>`;
+    else if(T.phase==='line') h+=`<span class="termtag">nur vereinfachen</span>`;
+    h+='</div></div>';
+  });
+  if(T.phase==='line'){
+    h+=`<div class="row inrow"><div class="lhs"><input id="inL" class="eqin math" autocomplete="off" spellcheck="false" placeholder="linke Seite"><div class="prev math" id="pvL"></div></div>`+
+       `<div class="eq math">=</div><div class="rhs"><input id="inR" class="eqin math" autocomplete="off" spellcheck="false" placeholder="rechte Seite"><div class="prev math" id="pvR"></div></div>`+
+       `<div class="op"><button class="chk" id="lineBtn" title="Zeile prüfen (Enter)">✓</button><button class="back" id="backBtn" title="Umformung ändern">↩<span class="bt"> ändern</span></button></div></div>`;
+  }
+  $('#rows').innerHTML=h; touchScroll(); setTimeout(updEnter,0);
+  const opIn=$('#opIn');
+  if(opIn){
+    opIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkOp()}});
+    const btn=$('#opBtn'); btn.onclick=checkOp;
+    // Knopf zeigt an, was passiert: leeres Feld = nur vereinfachen, sonst Umformung prüfen
+    opIn.addEventListener('input',()=>{ const empty=!opIn.value.trim();
+      btn.textContent=empty?'(vereinfachen)':'✓'; btn.classList.toggle('simp',empty); updEnter();
+      btn.title=empty?'Leeres Feld: nur vereinfachen (Enter)':'Umformung prüfen (Enter)'; });
+    prettyInput(opIn); opIn.focus(); lastIn=opIn;
+  }
+  const inL=$('#inL'), inR=$('#inR');
+  if(inL){
+    inL.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inR.focus();lastIn=inR;updEnter()}});
+    inR.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkLine()}});
+    prettyInput(inL,'#pvL'); prettyInput(inR,'#pvR');
+    $('#lineBtn').onclick=checkLine;
+    $('#backBtn').onclick=()=>{ T.phase='op'; T.pending=null; T.hintLvl=0; hint(); fb(); renderRows(); };
+    inL.focus(); lastIn=inL;
+  }
+}
+function prettyInput(el,pv){
+  if(TOUCH) el.setAttribute('inputmode','none');   // Handytastatur bleibt zu, eigenes Tastenfeld übernimmt
+  el.addEventListener('focus',()=>{lastIn=el;updEnter()});
+  el.addEventListener('input',()=>{
+    const p=el.selectionStart, v=el.value.replace(/\*/g,'·').replace(/-/g,'−');
+    if(v!==el.value){ el.value=v; el.setSelectionRange(p,p); }
+    if(pv){ let h=''; try{ if(el.value.trim()) h=R(parse(el.value)); }catch(e){} $(pv).innerHTML=h; }
+  });
+}
+/* Auf Handy/Tablet (Touch) ersetzt ein eigenes Tastenfeld die Handytastatur:
+   Dort gibt es ·, :, − und die Variablen direkt, und nichts verdeckt die Aufgabe. */
+let TOUCH=window.matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+if(TOUCH) document.documentElement.classList.add('touch');
+function renderKbd(g){
+  const vars=[...new Set([...varsOf(g.L),...varsOf(g.R)])].sort((a,b)=>a===g.tg?-1:b===g.tg?1:a.localeCompare(b));
+  if(has(g.L,'π')||has(g.R,'π')) vars.push('π');
+  const key=k=>`<button data-k="${k}"${k==='/'?' title="Bruchstrich"':''}>${k==='/'?'▭⁄▭':k}</button>`;
+  const varKeys=vars.map(v=>`<button class="var" data-k="${v}">${varHtml(v)}</button>`).join('');
+  let h;
+  if(TOUCH){
+    h=['7','8','9','+','−','(',')','4','5','6','·',':','/','⌫','1','2','3','0',','].map(key).join('')+varKeys+
+      `<button class="enter" data-k="↵" title="Bestätigen">✓</button>`;
+  } else {
+    h=['+','−','·',':','/','(',')'].map(key).join('')+'<span class="sep"></span>'+varKeys+
+      '<span class="sep"></span><button data-k="⌫" title="Löschen">⌫</button>';
+  }
+  $('#kbd').innerHTML=h;
+  $('#kbd').classList.toggle('pad',TOUCH);
+  $('#kbd').querySelectorAll('button').forEach(b=>{ b.addEventListener('mousedown',e=>e.preventDefault()); b.onclick=()=>ins(b.dataset.k); });
+}
+/* Große Taste im Tastenfeld zeigt an, was sie gerade tut */
+function updEnter(){
+  const k=$("#kbd .enter"); if(!k||!T) return;
+  let t="✓", simp=false;
+  if(T.phase==="op"){ const i=$("#opIn"); simp=!(i&&i.value.trim()); t=simp?"(vereinfachen)":"✓"; }
+  else if(T.phase==="line") t=(lastIn&&lastIn.id==="inL")?"weiter zur rechten Seite →":"✓";
+  else t="Nächste Aufgabe →";
+  k.textContent=t; k.classList.toggle("simp",simp);
+}
+function ins(txt){
+  if(txt==="↵"&&T&&(T.phase==="done"||T.phase==="shown")){ newTask(); return; }
+  const el=(lastIn&&document.body.contains(lastIn))?lastIn:$('#opIn')||$('#inL'); if(!el) return;
+  if(txt==='↵'){ el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); return; }
+  const s=el.selectionStart??el.value.length, e=el.selectionEnd??s;
+  if(txt==='⌫'){ const a=s===e?Math.max(0,s-1):s; el.value=el.value.slice(0,a)+el.value.slice(e); el.setSelectionRange(a,a); }
+  else { el.value=el.value.slice(0,s)+txt+el.value.slice(e); el.setSelectionRange(s+txt.length,s+txt.length); }
+  el.focus(); el.dispatchEvent(new Event('input'));
+}
+
+function fb(type,html){ const el=$('#fb'); if(!type){el.className='fb';el.innerHTML='';return} el.className='fb show '+type; el.innerHTML=html; touchScroll(); }
+let tsT=0;
+function touchScroll(){ if(!TOUCH) return; clearTimeout(tsT); tsT=setTimeout(()=>{ const t=$('#fb.show')||$('.inrow')||$('.row.cur')||$('.row.final'); if(t) t.scrollIntoView({block:'nearest',behavior:'smooth'}); },40); }
+function hint(html){ const el=$('#hint'); if(!html){el.className='hint';el.innerHTML='';return} el.className='hint show'; el.innerHTML=html; }
+const M=a=>`<span class="math">${R(a)}</span>`;
+const Ms=h=>`<span class="math">${h}</span>`;
+const curRow=()=>T.rows[T.rows.length-1];
+
+/* ---------- Schritt 1: Umformung prüfen ---------- */
+function checkOp(){
+  if(T.phase!=='op') return;
+  const txt=$('#opIn').value.trim().replace(/^\|/,'').trim();
+  hint(); T.hintLvl=0;
+  if(!txt){
+    T.pending=null; T.phase='line';
+    fb('info','Termumformung (z. B. Klammer auflösen, zusammenfassen): Schreibe die vereinfachte Zeile – hinter dem Strich steht dabei nichts.');
+    renderRows(); return;
+  }
+  let op;
+  try{ op=parseOp(txt); }catch(e){ fb('err',e instanceof MathErr?e.message:'Diese Umformung kann ich nicht lesen.'); return; }
+  const cur=curRow(), kind=T.tab;
+  if(op.zero){ fb('err', op.type==='mul'?'Mit 0 multiplizieren oder durch 0 teilen ist <b>keine</b> Äquivalenzumformung!':'+ 0 oder − 0 verändert die Gleichung nicht.'); bump('err'); T.errors++; return; }
+  if(op.type==='mul'&&isLinKind(kind)&&varsOf(op.expr).size){ fb('err','Hier multiplizierst oder teilst du nur mit <b>Zahlen</b>, nicht mit Variablen.'); bump('err'); T.errors++; return; }
+  const useful=usefulOps(cur.L,cur.R,T.tg,kind);
+  let note='';
+  if(op.type==='mul'&&op.sym===':'&&varsOf(op.expr).size) note=` <br><small>Das darfst du hier, weil ${Ms(R(op.expr))} nicht 0 sein kann.</small>`;
+  if(useful.some(u=>opSame(u,op))){
+    bump('ok');
+    T.pending=op; T.phase='line';
+    fb('ok',`✔ Gute Wahl! Rechne jetzt auf <b>beiden</b> Seiten ${Ms('| '+op.disp)} und schreibe die neue Zeile.`+note);
+    renderRows(); return;
+  }
+  // typische Fehler
+  if(op.type==='add'&&useful.some(u=>u.type==='add'&&same(u.val,Neg(op.val)))){
+    bump('err'); T.errors++;
+    fb('err',`Achtung, Vorzeichen! Du willst etwas wegbekommen – dann brauchst du die <b>Gegenoperation</b>. Aus + wird −, aus − wird +.`); return;
+  }
+  if(op.type==='mul'&&useful.some(u=>u.type==='mul'&&same(u.val,recip(op.val)))){
+    bump('err'); T.errors++;
+    fb('err',`Fast! Du brauchst die <b>Gegenoperation</b>: Aus · wird :, aus : wird ·.`); return;
+  }
+  T.warnOp=op;
+  fb('warn',`Diese Umformung ist erlaubt, bringt dich aber nicht näher ans Ziel (${Ms(varHtml(T.tg))} allein auf einer Seite).<br>`+
+     `<button id="wOther">Andere Umformung wählen</button><button id="wAnyway">Trotzdem verwenden</button>`);
+  $('#wOther').onclick=()=>{ fb(); const i=$('#opIn'); i.value=''; i.focus(); };
+  $('#wAnyway').onclick=()=>{ T.pending=T.warnOp; T.phase='line'; fb('info',`Gut, rechne auf beiden Seiten ${Ms('| '+T.pending.disp)}.`+note); renderRows(); };
+}
+function parseOp(txt){
+  const ch=txt[0]; let sym;
+  if(ch==='+') sym='+'; else if('-−–'.includes(ch)) sym='−'; else if('*·⋅×∙'.includes(ch)) sym='·'; else if(':÷/'.includes(ch)) sym=':';
+  else throw new MathErr('Beginne die Umformung mit einem Rechenzeichen: +, −, · oder : (zum Beispiel −5 oder :3).');
+  const e=parse(txt.slice(1));
+  const zero=isZeroExpr(e);
+  let val=null;
+  if(!zero){ val= sym==='+'?e : sym==='−'?Neg(e) : sym==='·'?e : Div(N(1),wrapSum(e)); }
+  return {type:(sym==='+'||sym==='−')?'add':'mul',sym,expr:e,val,zero,disp:sym+' '+R(e)};
+}
+
+/* ---------- Schritt 2: neue Zeile prüfen ---------- */
+function checkLine(){
+  if(T.phase!=='line') return;
+  let pl,pr;
+  try{ pl=parse($('#inL').value); }catch(e){ fb('err','Linke Seite: '+(e.message||'nicht lesbar')); return; }
+  try{ pr=parse($('#inR').value); }catch(e){ fb('err','Rechte Seite: '+(e.message||'nicht lesbar')); return; }
+  try{ fprod(pl); fprod(pr); }catch(e){ fb('err',e.message); return; }
+  const cur=curRow(), op=T.pending, kind=T.tab;
+  const EL=op?expectSide(cur.L,op):cur.L, ER=op?expectSide(cur.R,op):cur.R;
+  if(!op&&TX(pl)===TX(cur.L)&&TX(pr)===TX(cur.R)){ fb('warn','Du hast nichts verändert. Gehe mit „↩ ändern“ zurück und gib eine Umformung ein.'); return; }
+  const okS=same(pl,EL)&&same(pr,ER), okW=same(pl,ER)&&same(pr,EL);
+  if(okS||okW){ acceptLine(pl,pr); return; }
+  // ---- Fehleranalyse ----
+  T.errors++; bump('err');
+  const swapped=!(same(pl,EL)||same(pr,ER))&&(same(pl,ER)||same(pr,EL));
+  const sides=swapped?[[cur.R,pl,'linken'],[cur.L,pr,'rechten']]:[[cur.L,pl,'linken'],[cur.R,pr,'rechten']];
+  const msgs=[];
+  if(isLinKind(kind)&&kind!=='C'){
+    const s0=solveLin(cur.L,cur.R,T.tg), s1=solveLin(pl,pr,T.tg);
+    if(s0&&s1&&s0.n===s1.n&&s0.d===s1.d){
+      fb('warn', op? `Deine Gleichung stimmt zwar, passt aber nicht zur Umformung ${Ms('| '+op.disp)}. Schreibe genau das Ergebnis dieser Umformung auf – oder ändere die Umformung mit „↩ ändern“.`
+                   : `Deine Zeile ist richtig umgeformt – aber hinter dem Strich steht keine Umformung! Gehe mit „↩ ändern“ zurück und trage sie ein.`);
+      return;
+    }
+  }
+  for(const [orig,stud,name] of sides){
+    const exp=op?expectSide(orig,op):orig;
+    if(same(stud,exp)) continue;
+    msgs.push(op?sideDiag(orig,stud,op,name):`Die ${name} Seite hat jetzt einen anderen Wert. Bei einer Termumformung (Klammer auflösen, zusammenfassen) darf sich der Wert nicht ändern.`);
+  }
+  if(!msgs.length) msgs.push('Da stimmt etwas nicht. Prüfe beide Seiten noch einmal.');
+  fb('err','✘ '+msgs.join('<br>✘ '));
+}
+function partialMul(orig,stud,f){
+  const S=summands(orig); if(S.length<2||S.length>5) return false;
+  const n=S.length;
+  for(let mask=1;mask<(1<<n)-1;mask++){
+    let acc=null;
+    S.forEach((s,i)=>{ const t=(mask>>i)&1?Mul(Par(sg(s)),Par(f)):sg(s); acc=acc?Add(acc,t):t; });
+    if(same(acc,stud)) return true;
+  }
+  return false;
+}
+function sideDiag(orig,stud,op,name){
+  if(same(stud,orig)) return `Auf der ${name} Seite hast du die Umformung vergessen. Was du auf einer Seite machst, musst du auch auf der anderen Seite machen!`;
+  if(op.type==='add'&&same(stud,Sub(orig,Par(op.val)))) return `Vorzeichenfehler auf der ${name} Seite: Du hast das Gegenteil von ${Ms(op.disp)} gerechnet.`;
+  if(op.type==='mul'&&same(stud,Div(Par(orig),Par(op.val)))) return `Auf der ${name} Seite hast du „mal“ und „geteilt“ verwechselt.`;
+  if(op.type==='mul'&&partialMul(orig,stud,op.val)) return `Auf der ${name} Seite hast du nicht <b>jeden</b> Summanden ${op.sym===':'?'geteilt':'multipliziert'}. Bei ${Ms(op.disp)} gilt das für die ganze Seite!`;
+  return `Auf der ${name} Seite hat sich ein Rechenfehler eingeschlichen.`;
+}
+function acceptLine(pl,pr){
+  bump('ok');
+  const cur=curRow();
+  cur.op=T.pending?T.pending.disp:'';
+  T.rows.push({L:pl,R:pr,op:null});
+  T.pending=null; T.phase='op'; T.hintLvl=0; hint();
+  const ds=doneState(pl,pr,T.tg,T.tab);
+  if(ds==='done'){ finish(); return; }
+  if(T.rows.length>16){ renderRows(); fb('warn','Das sind schon sehr viele Zeilen. Schau dir den Lösungsweg an oder starte eine neue Aufgabe.'); return; }
+  renderRows();
+  if(ds==='untidy') fb('ok',`✔ Richtig! ${Ms(varHtml(T.tg))} steht schon allein – rechne die andere Seite noch aus bzw. fasse sie zusammen (Feld hinter dem Strich leer lassen).`);
+  else if(isLinKind(T.tab)&&(hasDup(pl)||hasDup(pr))) fb('ok','✔ Richtig! Tipp: Fasse als Nächstes zusammen (Feld hinter dem Strich leer lassen).');
+  else fb('ok','✔ Richtig! Welche Umformung kommt als Nächstes?');
+}
+function finish(){
+  T.phase='done';
+  const p=T.errors+T.hints, stars=p===0?3:(p<=2?2:1);
+  ST.last=Date.now();
+  bump('solved',1,T.tab+T.level); bump('stars',stars);
+  renderRows();
+  fb('ok',`🎉 <b>Super, geschafft!</b> <span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`+
+     (p?`<br><small>${T.errors} Fehler, ${T.hints} Tipps</small>`:'<br><small>Ohne Fehler und ohne Tipp!</small>')+
+     `<br><button class="primary" id="nextBtn">Nächste Aufgabe →</button>`);
+  $('#nextBtn').onclick=newTask; $('#nextBtn').focus();
+}
+
+/* ---------- Tipps & Lösungsweg ---------- */
+function giveHint(){
+  if(!T||T.phase==='done'||T.phase==='shown') return;
+  const cur=curRow();
+  T.hintLvl=Math.min(3,T.hintLvl+1);
+  T.hints++; bump('hints');
+  let h='';
+  if(T.phase==='op'){
+    const ns=nextStep(cur.L,cur.R,T.tg,T.tab);
+    if(!ns||ns.type==='done'){ hint('💡 Hier kann ich dir leider keinen Tipp geben. Schau dir den Lösungsweg an.'); return; }
+    h='💡 <b>Tipp 1:</b> '+ns.strat;
+    if(T.hintLvl>=2) h+='<br>💡 <b>Tipp 2:</b> '+(ns.type==='term'?'Lass das Feld hinter dem Strich <b>leer</b>, drücke <b>(vereinfachen)</b> und schreibe die vereinfachte Zeile.':'Rechne auf beiden Seiten '+Ms('| '+opHtml(ns.op)));
+    if(T.hintLvl>=3) h+='<br>💡 <b>Tipp 3:</b> Die nächste Zeile heißt: '+M(ns.L2)+Ms(' = ')+M(ns.R2);
+  } else {
+    const op=T.pending;
+    let L2,R2;
+    try{ L2=op?applyOp(cur.L,op,T.tab):termSide(cur.L,T.tab); R2=op?applyOp(cur.R,op,T.tab):termSide(cur.R,T.tab); }catch(e){}
+    h='💡 <b>Tipp 1:</b> '+(op?`Rechne ${Ms(op.disp)} auf jeder Seite einzeln. Bei · und : musst du <b>jeden</b> Summanden der Seite berücksichtigen.`:'Vereinfache jede Seite für sich: Klammern auflösen, gleichartige Terme zusammenfassen.');
+    if(T.hintLvl>=2&&L2) h+='<br>💡 <b>Tipp 2:</b> Die linke Seite heißt: '+M(L2);
+    if(T.hintLvl>=3&&R2) h+='<br>💡 <b>Tipp 3:</b> Die rechte Seite heißt: '+M(R2);
+  }
+  if(T.hintLvl<3) h+=`<br><small>Noch ein Tipp? Klicke noch einmal auf „💡 Tipp“.</small>`;
+  hint(h);
+}
+function showSolution(){
+  if(!T||T.phase==='done'||T.phase==='shown') return;
+  T.phase='shown'; T.pending=null; hint();
+  let r=curRow();
+  for(let i=0;i<15;i++){
+    const ns=nextStep(r.L,r.R,T.tg,T.tab);
+    if(!ns||ns.type==='done') break;
+    r.op=ns.op?opHtml(ns.op):'';
+    const nr={L:ns.L2,R:ns.R2,op:null,shown:true}; T.rows.push(nr); r=nr;
+  }
+  bump('shown');
+  renderRows();
+  fb('info','So sieht ein möglicher Lösungsweg aus (grau). Versuche die nächste Aufgabe wieder selbst!<br><button class="primary" id="nextBtn">Nächste Aufgabe →</button>');
+  $('#nextBtn').onclick=newTask; $('#nextBtn').focus();
+}
+
+/* ---------- Start ---------- */
+$('#hintBtn').onclick=giveHint;
+$('#solBtn').onclick=showSolution;
+$('#newBtn').onclick=newTask;
+$('#vDay').onclick=()=>{ST.view='day';saveST();renderStats()};
+$('#vAll').onclick=()=>{ST.view='total';saveST();renderStats()};
+{ // Zurücksetzen mit Bestätigung in der Seite (Browser-Dialoge sind nicht überall erlaubt)
+  const rb=$('#resetBtn'); let armed=0;
+  rb.onclick=()=>{
+    if(!armed){ armed=setTimeout(()=>{armed=0;rb.textContent='Statistik zurücksetzen'},4000); rb.textContent='Wirklich alles löschen? Zum Bestätigen noch einmal klicken'; return; }
+    clearTimeout(armed); armed=0; rb.textContent='Statistik zurücksetzen';
+    ST={name:ST.name,total:blank(),days:{},last:0,view:'day',tab:ST.tab,level:ST.level}; saveST(); renderStats();
+  };
+}
+const nameEl=$('#name'); nameEl.value=ST.name||''; nameEl.addEventListener('input',()=>{ST.name=nameEl.value;saveST()});
+['keydown','pointerdown','input'].forEach(ev=>document.addEventListener(ev,()=>lastAct=Date.now(),true));
+let tick=0;
+setInterval(()=>{
+  tick++;
+  if(document.visibilityState==='visible'&&Date.now()-lastAct<90000){ dayST().sec++; ST.total.sec++; if(tick%10===0) saveST(); }
+  if(tick%5===0) renderStats();
+},1000);
+if(!TABS[ST.tab]) ST.tab='A';
+if(!(ST.level>=1&&ST.level<=3)) ST.level=1;
+renderTabs(); renderStats(); newTask();
+</script>
+</body>
+</html>
